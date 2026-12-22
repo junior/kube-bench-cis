@@ -84,6 +84,11 @@ the node. For that, `manifests/rbac.yaml` sets the `kube-bench-cis` namespace
 to the privileged Pod Security level. That covers only this namespace, and the
 clean-up step deletes it.
 
+Two checks always mark the kube-bench pod itself as not compliant: 5.2.3,
+because the Jobs need hostPID, and 5.1.6, because the pod needs its service
+account token. Those entries are not findings. The Jobs set
+`allowPrivilegeEscalation: false`, so check 5.2.6 does not mark them.
+
 Always pass `--benchmark cis-2.1.0-k8s`: without it, kube-bench picks a
 benchmark from the Kubernetes version, and for a version it does not know it
 quietly falls back to an older one.
@@ -98,7 +103,8 @@ repository will say so.
 ## Credits and licenses
 
 - kube-bench is by Aqua Security, under the Apache License 2.0. The two Jobs
-  are based on its `job-node.yaml` and `job-master.yaml` (v0.17.0).
+  are based on its `job-node.yaml` and `job-master.yaml` (v0.17.0); see
+  [NOTICE](NOTICE).
 - The v2.1.0 checks are by GitHub user tahsinrahman, in kube-bench pull
   request #2168 and the branch `fix/cis-2.1-audit-bugs`.
 - The CIS Benchmarks are by the Center for Internet Security. CIS offers them

@@ -19,6 +19,8 @@ spec:
   template:
     spec:
       hostPID: true
+      # The master, control plane and etcd checks never call the Kubernetes API.
+      automountServiceAccountToken: false
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -39,6 +41,10 @@ spec:
       containers:
         - name: kube-bench
           image: docker.io/aquasec/kube-bench:v0.17.0
+          # kube-bench needs no privilege escalation; setting this also keeps
+          # policies check 5.2.6 from listing this pod.
+          securityContext:
+            allowPrivilegeEscalation: false
           command:
             - kube-bench
             - run

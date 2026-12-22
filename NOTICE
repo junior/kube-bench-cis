@@ -1,0 +1,9 @@
+kube-bench-cis
+
+The two Jobs in manifests/ are based on kube-bench's job-node.yaml and job-master.yaml
+(v0.17.0), under the Apache License 2.0. kube-bench's NOTICE reads:
+
+  kube-bench
+  Copyright 2017-2019 Aqua Security Software Ltd.
+
+  This product includes software developed by Aqua Security (https://aquasec.com).

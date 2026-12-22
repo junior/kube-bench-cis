@@ -39,7 +39,10 @@ printf -- '---\n## overrides\n' >"$T/fix/b/config.yaml"
 printf 'node checks\n' >"$T/fix/b/node.yaml"
 printf 'policies checks\n' >"$T/fix/b/policies.yaml"
 
-sum() { shasum -a 256 "$1" | awk '{ print $1 }'; }
+sum() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi |
+    awk '{ print $1 }'
+}
 write_pins() {
   cat >"$T/repo/benchmarks/test-bench.pins" <<EOF
 # test
@@ -71,11 +74,12 @@ f="$T/fix/\${url#https://example.invalid/}"
 cp "\$f" "\$out"
 EOF
 chmod +x "$T/bin/curl"
-ln -s "$(command -v kubectl)" "$T/bin/kubectl"
+HAVE_KUBECTL=
+if k=$(command -v kubectl); then ln -s "$k" "$T/bin/kubectl"; HAVE_KUBECTL=1; fi
 for t in awk sed tr cp mkdir mktemp rm ls basename dirname cat shasum env bash; do
   p=$(command -v "$t") && ln -sf "$p" "$T/bin/$t"
 done
-if [ "$MODE" != noshasum256 ] && [ -x /sbin/sha256sum ]; then ln -s /sbin/sha256sum "$T/bin/sha256sum"; fi
+if [ "$MODE" != noshasum256 ] && s=$(command -v sha256sum); then ln -s "$s" "$T/bin/sha256sum"; fi
 
 run() { # run <args...>: run the script; stdout to $T/out, stderr to $T/err, status to $rc
   env -i PATH="$T/bin" HOME="$T/home" KUBECONFIG="$T/home/no-kubeconfig" TMPDIR="$T/tmp/" \
@@ -165,17 +169,21 @@ run install test-bench "$T/cfg7"
 cp "$T/base.keep" "$T/fix/base/config.yaml"
 write_pins
 
-run configmap test-bench
-if [ $rc -eq 0 ] && grep -q '^kind: ConfigMap$' "$T/out" && grep -q '^  name: kube-bench-test-bench$' "$T/out" &&
-  grep -q '^  namespace: kube-bench-cis$' "$T/out" &&
-  [ "$(grep -cE '^  (config\.yaml|test-bench\.(config|node|policies)\.yaml): ' "$T/out")" = 4 ] &&
-  grep -q '^        - "policies"$' "$T/out" && [ "$(leftovers)" = 0 ]; then
-  ok "configmap: four keys, name and namespace, temp dir removed"
+if [ -n "$HAVE_KUBECTL" ]; then
+  run configmap test-bench
+  if [ $rc -eq 0 ] && grep -q '^kind: ConfigMap$' "$T/out" && grep -q '^  name: kube-bench-test-bench$' "$T/out" &&
+    grep -q '^  namespace: kube-bench-cis$' "$T/out" &&
+    [ "$(grep -cE '^  (config\.yaml|test-bench\.(config|node|policies)\.yaml): ' "$T/out")" = 4 ] &&
+    grep -q '^        - "policies"$' "$T/out" && [ "$(leftovers)" = 0 ]; then
+    ok "configmap: four keys, name and namespace, temp dir removed"
+  else
+    bad "configmap" "rc=$rc err=$(cat "$T/err") out=$(head -5 "$T/out")"
+  fi
+  rm "$T/bin/kubectl"
 else
-  bad "configmap" "rc=$rc err=$(cat "$T/err") out=$(head -5 "$T/out")"
+  printf 'skip configmap: kubectl is not on the PATH\n'
 fi
 
-rm "$T/bin/kubectl"
 run configmap test-bench
 [ $rc -eq 1 ] && grep -q 'configmap needs kubectl' "$T/err" && ok "configmap without kubectl: refused" || bad "no kubectl" "rc=$rc"
 
