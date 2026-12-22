@@ -1,0 +1,53 @@
+# The namespace, service account and read-only access the kube-bench-cis Jobs use.
+#
+# The policies checks run kubectl inside the Job, so the service account can get and list
+# pods, service accounts and RBAC objects through the Kubernetes API, and nothing else: no
+# secrets, no writes. Checks 5.1.2 and 5.1.4 (not scored) also run "kubectl auth can-i ...
+# --as=...", which needs permission to impersonate. This file does not grant it, so those
+# two show WARN whatever the cluster's state; that WARN is not a finding.
+#
+# kube-bench reads the node through hostPID and hostPath volumes, which the baseline and
+# restricted Pod Security levels refuse. So this namespace, and only this one, enforces the
+# privileged level. Remove the namespace when you are done.
+#
+# To remove everything afterwards:
+#   kubectl delete namespace kube-bench-cis
+#   kubectl delete clusterrolebinding,clusterrole kube-bench-cis
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-bench-cis
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-bench-cis
+  namespace: kube-bench-cis
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-bench-cis
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "serviceaccounts"]
+    verbs: ["get", "list"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-bench-cis
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-bench-cis
+subjects:
+  - kind: ServiceAccount
+    name: kube-bench-cis
+    namespace: kube-bench-cis

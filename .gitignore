@@ -1,0 +1,3 @@
+# "kube-bench-cis.sh install ... ./cfg" writes CIS benchmark text, which this repository
+# does not store.
+/cfg/

@@ -1,0 +1,20 @@
+# cis-2.1.0-k8s: the CIS Kubernetes Benchmark v2.1.0, as a custom benchmark for kube-bench.
+#
+# The checks come from kube-bench pull request 2168 by tahsinrahman
+# (https://github.com/aquasecurity/kube-bench/pull/2168), at commit 6e203a00 on the author's
+# branch fix/cis-2.1-audit-bugs, which fixes the audits of 4.2.14, 5.1.3, 5.1.6 and 5.2.3
+# to 5.2.6. kube-bench's main config.yaml comes from its v0.17.0 release.
+#
+# "targets" lists the kube-bench targets the benchmark is mapped to. Every other line is a
+# file name, its SHA-256 and its URL. "base" is kube-bench's main config.yaml; every other
+# file goes in the benchmark's folder.
+
+targets master node controlplane etcd policies
+
+base f274224ff57a5aa945fffa673224ac1830f0b10ed1c015fa04810c1f85e15374 https://raw.githubusercontent.com/aquasecurity/kube-bench/acf34ecbf184fdb9e68be176d9e2e4435bb44f1e/cfg/config.yaml
+config.yaml f8beefa9c5392e5c25d03e802294ad1852ac094d3bf3053903dad718f599e3b7 https://raw.githubusercontent.com/tahsinrahman/kube-bench/6e203a00dbf41d8d58c2137fe1a5b5bf2132ea63/cfg/cis-2.1/config.yaml
+master.yaml b65f83ee8bb142710156adffbec1949d830687e850715ecda20ef746cfd4d23b https://raw.githubusercontent.com/tahsinrahman/kube-bench/6e203a00dbf41d8d58c2137fe1a5b5bf2132ea63/cfg/cis-2.1/master.yaml
+node.yaml fdbd6b5d950afd70fa615fbc76ef8f8936f4ed76dceec01f5337ecfcb74f653a https://raw.githubusercontent.com/tahsinrahman/kube-bench/6e203a00dbf41d8d58c2137fe1a5b5bf2132ea63/cfg/cis-2.1/node.yaml
+controlplane.yaml 9547bc0662d4895e050f8e330078a5eba144bba3e0bec6a2615225e003573127 https://raw.githubusercontent.com/tahsinrahman/kube-bench/6e203a00dbf41d8d58c2137fe1a5b5bf2132ea63/cfg/cis-2.1/controlplane.yaml
+etcd.yaml b0a02993c8377726ef00b2f2eb1fe40cacb3768f89264ec4be9c65366f030d62 https://raw.githubusercontent.com/tahsinrahman/kube-bench/6e203a00dbf41d8d58c2137fe1a5b5bf2132ea63/cfg/cis-2.1/etcd.yaml
+policies.yaml 8ecd69f40855e06b45185758b9e5c9e64902513551d04d1f00e9745c861dbd61 https://raw.githubusercontent.com/tahsinrahman/kube-bench/6e203a00dbf41d8d58c2137fe1a5b5bf2132ea63/cfg/cis-2.1/policies.yaml
