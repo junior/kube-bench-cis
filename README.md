@@ -107,9 +107,9 @@ repository will say so.
   [NOTICE](NOTICE).
 - The v2.1.0 checks are by GitHub user tahsinrahman, in kube-bench pull
   request #2168 and the branch `fix/cis-2.1-audit-bugs`.
-- The CIS Benchmarks are by the Center for Internet Security. CIS offers them
-  to non-members under the Creative Commons
-  Attribution-NonCommercial-ShareAlike 4.0 license; read
+- The CIS Benchmarks are by the Center for Internet Security, which has not
+  reviewed or endorsed this work. CIS offers them to non-members under the
+  Creative Commons Attribution-NonCommercial-ShareAlike 4.0 license; read
   [CIS's terms](https://www.cisecurity.org/terms-of-use-for-non-member-cis-products)
   before you copy or share benchmark text.
 - This repository's own files are under the Apache License 2.0.
